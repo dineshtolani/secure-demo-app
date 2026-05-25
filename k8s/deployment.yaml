@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: secure-demo-app
+  namespace: apps
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: secure-demo-app
+
+  template:
+    metadata:
+      labels:
+        app: secure-demo-app
+
+    spec:
+      containers:
+      - name: secure-demo-app
+
+        image: nginx
+
+        ports:
+        - containerPort: 3000
+
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+
+          capabilities:
+            drop:
+              - ALL
+
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
